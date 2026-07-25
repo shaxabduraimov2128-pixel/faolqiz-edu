@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FaolQiz EDU — Sog'lom turmush tarzi platformasi</title>
+<meta name="description" content="Talaba-qizlarda sog'lom turmush tarzi qadriyatlarini jismoniy tarbiya vositalari asosida shakllantirish uchun raqamli platforma — diagnostika, faollik kundaligi, mashqlar va refleksiya.">
+<meta name="theme-color" content="#0d4f4a">
+<meta property="og:title" content="FaolQiz EDU">
+<meta property="og:description" content="Talaba-qizlar uchun sog'lom turmush tarzi platformasi — STT-diagnostika, faollik kundaligi, mashqlar kutubxonasi va refleksiya.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230d4f4a'/%3E%3Cpath d='M12 19c-.5-.35-6.5-4.2-6.5-9A3.3 3.3 0 0 1 12 8a3.3 3.3 0 0 1 6.5 2c0 4.8-6 8.65-6.5 9z' fill='%230fb0a0'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f5f8f6;
+    --panel:#0d4f4a;      /* deep teal — sidebar */
+    --panel-2:#0a3f3b;
+    --ink:#123a36;
+    --ink-soft:#5c7772;
+    --line:#e0ebe7;
+    --card:#ffffff;
+    --teal:#12897e;
+    --teal-2:#0fb0a0;
+    --coral:#ff6b5e;
+    --coral-2:#ff8a7e;
+    --amber:#f0a935;
+    --mint:#e6f6f1;
+    --hi:#1f9d6b;   /* yuqori */
+    --mid:#f0a935;  /* o'rta */
+    --low:#e5533d;  /* past */
+    --radius:16px;
+    --shadow:0 8px 26px rgba(13,79,74,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;
+    display:flex;min-height:100vh;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .side{
+    width:250px;flex-shrink:0;background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    color:#dcefe9;display:flex;flex-direction:column;padding:22px 16px;
+    position:sticky;top:0;height:100vh;
+  }
+  .logo{display:flex;align-items:center;gap:11px;padding:6px 8px 22px;
+    border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:16px}
+  .logo .mark{width:40px;height:40px;border-radius:12px;
+    background:linear-gradient(135deg,var(--teal-2),var(--coral));
+    display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .logo .mark svg{width:22px;height:22px;color:#fff}
+  .logo b{font-size:18px;font-weight:800;color:#fff;letter-spacing:.3px;line-height:1.1}
+  .logo span{display:block;font-size:11px;font-weight:500;color:#8fc2ba;letter-spacing:2px}
+
+  .menu{list-style:none;display:flex;flex-direction:column;gap:4px}
+  .menu button{
+    width:100%;display:flex;align-items:center;gap:12px;
+    background:transparent;border:0;color:#c4ded8;cursor:pointer;
+    padding:11px 12px;border-radius:11px;font-size:14.5px;font-family:inherit;
+    text-align:left;transition:.15s;
+  }
+  .menu button svg{width:19px;height:19px;flex-shrink:0}
+  .menu button:hover{background:rgba(255,255,255,.07);color:#fff}
+  .menu button.active{background:var(--teal-2);color:#04302b;font-weight:600}
+  .side-foot{margin-top:auto;font-size:11.5px;color:#6ba79e;padding:14px 8px 2px;
+    border-top:1px solid rgba(255,255,255,.10)}
+
+  /* ===== MAIN ===== */
+  .main{flex:1;min-width:0;padding:30px 40px 60px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+  .topbar h1{font-size:24px;font-weight:800}
+  .topbar .who{display:flex;align-items:center;gap:10px;color:var(--ink-soft);font-size:14px}
+  .topbar .ava{width:38px;height:38px;border-radius:50%;
+    background:linear-gradient(135deg,var(--coral),var(--amber));color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700}
+
+  .view{display:none}
+  .view.show{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ===== HERO (home) ===== */
+  .hero{
+    background:linear-gradient(120deg,#0d4f4a 0%,#12897e 60%,#0fb0a0 100%);
+    color:#fff;border-radius:22px;padding:40px 38px;position:relative;overflow:hidden;
+    box-shadow:var(--shadow);margin-bottom:30px;
+  }
+  .hero::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;
+    background:radial-gradient(circle,rgba(255,107,94,.35),transparent 70%);border-radius:50%}
+  .hero h2{font-size:34px;font-weight:800;max-width:640px;position:relative}
+  .hero p{margin-top:12px;font-size:16px;color:#d6f1ea;max-width:560px;position:relative}
+  .hero .tag{display:inline-block;margin-top:18px;background:rgba(255,255,255,.15);
+    padding:7px 16px;border-radius:20px;font-size:13px;position:relative}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .tile{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:24px;cursor:pointer;border:1px solid var(--line);
+    transition:transform .16s,box-shadow .16s;position:relative;
+  }
+  .tile:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(13,79,74,.16)}
+  .tile .ic{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;
+    justify-content:center;margin-bottom:14px}
+  .tile .ic svg{width:25px;height:25px;color:#fff}
+  .tile h3{font-size:17px;font-weight:700;margin-bottom:5px}
+  .tile p{font-size:13.5px;color:var(--ink-soft)}
+  .tile .badge{position:absolute;top:16px;right:16px;font-size:11px;font-weight:600;
+    padding:3px 10px;border-radius:12px}
+  .badge.ready{background:var(--mint);color:var(--teal)}
+  .badge.soon{background:#fdeee9;color:var(--coral)}
+  .c-teal{background:var(--teal)}
+  .c-coral{background:var(--coral)}
+  .c-amber{background:var(--amber)}
+  .c-green{background:var(--hi)}
+  .c-blue{background:#2f8fd6}
+  .c-purple{background:#7c66d6}
+
+  /* ===== DIAGNOSTIKA ===== */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:28px 30px;margin-bottom:22px}
+  .card .lead{color:var(--ink-soft);font-size:14.5px;max-width:760px;margin-bottom:6px}
+  .fields{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}
+  .fields label{display:flex;flex-direction:column;font-size:13px;font-weight:600;
+    color:var(--ink-soft);gap:6px}
+  .fields input{padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;
+    font-size:14px;font-family:inherit;min-width:220px}
+  .fields input:focus{outline:none;border-color:var(--teal)}
+
+  .crit{margin-top:8px}
+  .crit-head{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+  .crit-head .dot{width:12px;height:12px;border-radius:4px}
+  .crit-head h4{font-size:16px;font-weight:700}
+  .q{padding:15px 0;border-bottom:1px solid var(--line)}
+  .q:last-child{border-bottom:0}
+  .q .qt{font-size:14.5px;margin-bottom:10px}
+  .q .qt b{color:var(--teal);margin-right:6px}
+  .opts{display:flex;gap:8px;flex-wrap:wrap}
+  .opts .o{border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;
+    font-size:13px;cursor:pointer;color:var(--ink-soft);transition:.14s;user-select:none}
+  .opts .o:hover{border-color:var(--teal)}
+  .opts .o.sel{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+
+  .actions{display:flex;gap:12px;align-items:center;margin-top:24px;flex-wrap:wrap}
+  .btn{border:0;border-radius:12px;padding:13px 26px;font-size:15px;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:.15s}
+  .btn.primary{background:var(--teal);color:#fff}
+  .btn.primary:hover{background:#0d6c63}
+  .btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal)}
+  .btn.ghost:hover{background:var(--mint)}
+  .note{font-size:13px;color:var(--coral)}
+
+  /* ===== RESULT ===== */
+  #result{display:none}
+  .rez-top{display:flex;align-items:center;gap:24px;flex-wrap:wrap;
+    padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .gauge{width:130px;height:130px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;position:relative}
+  .gauge .inner{width:98px;height:98px;border-radius:50%;background:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .inner b{font-size:28px;font-weight:800;line-height:1}
+  .gauge .inner span{font-size:11px;color:var(--ink-soft)}
+  .rez-lvl h3{font-size:15px;color:var(--ink-soft);font-weight:600}
+  .lvl-badge{display:inline-block;margin-top:6px;font-size:22px;font-weight:800;
+    padding:6px 20px;border-radius:14px;color:#fff}
+  .rez-lvl p{margin-top:10px;font-size:14px;color:var(--ink-soft);max-width:480px}
+
+  .bars{display:flex;flex-direction:column;gap:16px}
+  .bar-row .bl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+  .bar-row .bl b{font-weight:700}
+  .track{height:12px;background:#eef4f1;border-radius:8px;overflow:hidden}
+  .fill{height:100%;border-radius:8px;transition:width .8s ease}
+
+  @media(max-width:860px){
+    body{flex-direction:column}
+    .side{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;
+      align-items:center;padding:12px 14px;gap:6px}
+    .logo{border:0;margin:0;padding:0 12px 0 4px}
+    .menu{flex-direction:row;flex-wrap:wrap;flex:1}
+    .menu button{width:auto;padding:8px 12px}
+    .menu button span.lbl{display:none}
+    .side-foot{display:none}
+    .main{padding:22px 18px 50px}
+    .grid{grid-template-columns:1fr}
+    .hero h2{font-size:26px}
+  }
+
+  /* ===== FAOLLIK KUNDALIGI ===== */
+  .kfields{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+  .kfields label{display:flex;flex-direction:column;font-size:13px;font-weight:600;
+    color:var(--ink-soft);gap:6px}
+  .kfields input,.kfields select{padding:10px 12px;border:1.5px solid var(--line);
+    border-radius:10px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+  .kfields input:focus,.kfields select:focus{outline:none;border-color:var(--teal)}
+  .kstats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+  .kstat{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:18px 20px}
+  .kstat .v{font-size:26px;font-weight:800;color:var(--teal);line-height:1.1}
+  .kstat .l{font-size:12.5px;color:var(--ink-soft);margin-top:3px}
+  .wchart{display:flex;align-items:flex-end;gap:12px;height:150px;margin-top:16px}
+  .wchart .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%}
+  .wchart .col{width:100%;max-width:44px;margin-top:auto;min-height:3px;border-radius:8px 8px 0 0;
+    background:linear-gradient(180deg,var(--teal-2),var(--teal));transition:height .6s ease}
+  .wchart .d{font-size:11px;color:var(--ink-soft);text-align:center;line-height:1.3}
+  .wchart .val{font-size:11px;font-weight:700;color:var(--ink);height:14px}
+  .ktable{width:100%;border-collapse:collapse;margin-top:8px}
+  .ktable th,.ktable td{text-align:left;padding:10px 12px;font-size:13.5px;
+    border-bottom:1px solid var(--line)}
+  .ktable th{color:var(--ink-soft);font-weight:600;font-size:12px;text-transform:uppercase;
+    letter-spacing:.4px}
+  .ktable .del{color:var(--low);cursor:pointer;font-weight:600;font-size:12.5px}
+  .kempty{color:var(--ink-soft);font-size:14px;padding:14px 2px}
+  .pill{display:inline-block;font-size:11.5px;padding:2px 10px;border-radius:10px;
+    background:var(--mint);color:var(--teal);font-weight:600}
+  @media(max-width:860px){.kstats{grid-template-columns:repeat(2,1fr)}}
+
+  /* ===== SOG'LOM REJIM ===== */
+  .acc{border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    background:#fff;box-shadow:var(--shadow)}
+  .acc+.acc{margin-top:14px}
+  .acc-h{display:flex;align-items:center;gap:13px;padding:16px 20px;cursor:pointer;
+    font-weight:700;font-size:15.5px;user-select:none}
+  .acc-h .ai{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;
+    justify-content:center;flex-shrink:0}
+  .acc-h .ai svg{width:19px;height:19px;color:#fff}
+  .acc-h .chev{margin-left:auto;transition:transform .25s;color:var(--ink-soft);font-size:13px}
+  .acc.open .chev{transform:rotate(180deg)}
+  .acc-b{max-height:0;overflow:hidden;transition:max-height .3s ease}
+  .acc.open .acc-b{max-height:520px}
+  .acc-b ul{list-style:none;padding:2px 22px 20px 70px}
+  .acc-b li{position:relative;padding:7px 0;font-size:14px;color:var(--ink-soft)}
+  .acc-b li::before{content:"";position:absolute;left:-18px;top:14px;width:7px;height:7px;
+    border-radius:50%;background:var(--teal-2)}
+  .checklist{display:flex;flex-direction:column;gap:2px;margin-top:16px}
+  .chk{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;
+    cursor:pointer;font-size:14.5px;color:var(--ink-soft);transition:.14s}
+  .chk:hover{background:var(--mint)}
+  .chk .box{width:22px;height:22px;border:2px solid var(--line);border-radius:7px;
+    flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.14s}
+  .chk .box svg{width:14px;height:14px;color:#fff;opacity:0;transition:.14s}
+  .chk.on{color:var(--ink)}
+  .chk.on .box{background:var(--teal);border-color:var(--teal)}
+  .chk.on .box svg{opacity:1}
+  .rejim-prog{display:flex;align-items:center;gap:16px;margin:14px 0 2px}
+  .rejim-prog .track{flex:1;height:12px;background:#eef4f1;border-radius:8px;overflow:hidden}
+  .rejim-prog .fill{height:100%;width:0;border-radius:8px;transition:width .5s ease;
+    background:linear-gradient(90deg,var(--teal),var(--teal-2))}
+  .rejim-prog b{font-size:15px;min-width:56px;text-align:right;color:var(--teal)}
+
+  /* ===== MASHQLAR KUTUBXONASI ===== */
+  .exgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .excard{background:#fff;border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:22px 24px;display:flex;flex-direction:column}
+  .exhead{display:flex;align-items:center;gap:13px;margin-bottom:10px}
+  .exhead .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;
+    justify-content:center;flex-shrink:0}
+  .exhead .ic svg{width:23px;height:23px;color:#fff}
+  .exhead h3{font-size:16.5px;font-weight:700;line-height:1.2}
+  .etag{font-size:11.5px;color:var(--ink-soft);font-weight:600}
+  .exlist{list-style:none;padding:0;margin:4px 0 16px;flex:1}
+  .exlist li{position:relative;padding:6px 0 6px 20px;font-size:13.7px;color:var(--ink-soft)}
+  .exlist li::before{content:"";position:absolute;left:0;top:13px;width:6px;height:6px;
+    border-radius:50%;background:var(--teal-2)}
+  .exbtn{align-self:flex-start;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  @media(max-width:860px){.exgrid{grid-template-columns:1fr}}
+
+  /* ===== REFLEKSIYA KUNDALIGI ===== */
+  .rf-form label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin:16px 0 7px}
+  .rf-form input[type=date],.rf-form textarea{width:100%;border:1.5px solid var(--line);
+    border-radius:10px;padding:11px 13px;font-family:inherit;font-size:14px;color:var(--ink);background:#fff}
+  .rf-form textarea{min-height:62px;resize:vertical}
+  .rf-form input:focus,.rf-form textarea:focus{outline:none;border-color:var(--teal)}
+  .moods{display:flex;gap:8px;flex-wrap:wrap}
+  .mood{border:1.5px solid var(--line);border-radius:10px;padding:8px 15px;font-size:13px;
+    cursor:pointer;color:var(--ink-soft);user-select:none;transition:.14s}
+  .mood:hover{border-color:var(--teal)}
+  .mood.sel{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+  .motiv{background:linear-gradient(120deg,var(--teal),var(--teal-2));color:#fff;
+    border-radius:14px;padding:18px 22px;font-size:15px;font-weight:600;box-shadow:var(--shadow);
+    display:none;align-items:center;gap:13px;margin-bottom:22px}
+  .motiv svg{width:26px;height:26px;flex-shrink:0}
+  .rf-item{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);
+    border-radius:12px;padding:15px 18px;box-shadow:var(--shadow);margin-top:14px}
+  .rf-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .rf-date{font-weight:700;font-size:14px}
+  .rf-mood{font-size:12px;padding:2px 11px;border-radius:10px;background:var(--mint);
+    color:var(--teal);font-weight:600}
+  .rf-item p{font-size:13.5px;color:var(--ink-soft);margin:5px 0}
+  .rf-item p b{color:var(--ink);font-weight:600}
+  .rf-item .del{color:var(--low);cursor:pointer;font-size:12.5px;font-weight:600;margin-top:6px;display:inline-block}
+
+  /* ===== MUSTAQIL TOPSHIRIQLAR ===== */
+  .mt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .mt-head h3{font-size:16px;font-weight:700}
+  .mt-t{display:flex;flex-direction:column;gap:2px}
+  .mt-t small{font-size:12.3px;color:var(--ink-soft);font-weight:400;line-height:1.4}
+  .chk.on .mt-t small{color:var(--ink-soft)}
+
+  /* ===== MUALLIFLIK BLOKI ===== */
+  .attrib{margin-top:30px;background:#fff;border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:24px 28px;border-top:4px solid var(--teal)}
+  .attrib .inst{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:600;line-height:1.5}
+  .attrib .au{font-size:19px;font-weight:800;margin-top:8px}
+  .attrib .role{font-size:13px;color:var(--teal);font-weight:600;margin-top:3px}
+  .attrib .diss{font-size:13.5px;color:var(--ink-soft);margin-top:12px;font-style:italic;max-width:740px;line-height:1.55}
+  .attrib .spec{font-size:12.5px;color:var(--ink-soft);margin-top:8px;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="side">
+  <div class="logo">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21c-.6-.4-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-7.4 10.6-8 11z"/>
+        <path d="M4 12h4l1.5-3 3 6 1.5-3H20" stroke="#fff" stroke-width="1.6"/>
+      </svg>
+    </div>
+    <div><b>FaolQiz</b><span>EDU</span></div>
+  </div>
+
+  <ul class="menu">
+    <li><button class="active" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="lbl">Bosh sahifa</span></button></li>
+    <li><button data-view="diag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H4z"/><path d="M8 20h8M4 8h4l1.5 4L12 6l1.5 6L15 8h5"/></svg><span class="lbl">STT-diagnostika</span></button></li>
+    <li><button data-view="kundalik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 2v4M16 2v4M4 10h16M8 14h3M8 17h6"/></svg><span class="lbl">Faollik kundaligi</span></button></li>
+    <li><button data-view="rejim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lbl">Sog'lom rejim</span></button></li>
+    <li><button data-view="mashq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8v8M18 8v8M4 10v4M20 10v4M6 12h12"/></svg><span class="lbl">Mashqlar</span></button></li>
+    <li><button data-view="refleks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg><span class="lbl">Refleksiya</span></button></li>
+    <li><button data-view="topshiriq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="lbl">Mustaqil topshiriqlar</span></button></li>
+  </ul>
+  <div class="side-foot">FaolQiz EDU · v1.0<br>Muallif: G.B. Esanova</div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<main class="main">
+  <div class="topbar">
+    <h1 id="page-title">Bosh sahifa</h1>
+    <div class="who"><span>Talaba / o'qituvchi</span><div class="ava">F</div></div>
+  </div>
+
+  <!-- HOME -->
+  <section class="view show" id="view-home">
+    <div class="hero">
+      <h2>Talaba-qizlarda sog'lom turmush tarzi qadriyatlarini shakllantirish</h2>
+      <p>Jismoniy tarbiya vositalari asosida diagnostika, monitoring va refleksiv rivojlanish uchun yagona raqamli muhit.</p>
+      <div class="tag">Pedagogik model asosida · kognitiv · motivatsion · amaliy · refleksiv</div>
+    </div>
+
+    <div class="grid">
+      <div class="tile" data-view="diag">
+        <div class="badge ready">Ishlaydi</div>
+        <div class="ic c-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H4z"/><path d="M4 8h4l1.5 4L12 6l1.5 6L15 8h5"/></svg></div>
+        <h3>STT-diagnostika</h3>
+        <p>To'rt mezon asosida sog'lom turmush tarzi darajasini aniqlash.</p>
+      </div>
+      <div class="tile" data-view="kundalik">
+        <div class="badge ready">Ishlaydi</div>
+        <div class="ic c-coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 2v4M16 2v4M4 10h16"/></svg></div>
+        <h3>Faollik kundaligi</h3>
+        <p>Kunlik jismoniy faollik va harakatlarni qayd etish.</p>
+      </div>
+      <div class="tile" data-view="rejim">
+        <div class="badge ready">Ishlaydi</div>
+        <div class="ic c-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Sog'lom rejim</h3>
+        <p>Ovqatlanish, uyqu va gigiyena bo'yicha metodik tavsiyalar.</p>
+      </div>
+      <div class="tile" data-view="mashq">
+        <div class="badge ready">Ishlaydi</div>
+        <div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8v8M18 8v8M6 12h12"/></svg></div>
+        <h3>Mashqlar kutubxonasi</h3>
+        <p>Umumrivojlantiruvchi va sog'lomlashtiruvchi mashqlar to'plami.</p>
+      </div>
+      <div class="tile" data-view="refleks">
+        <div class="badge ready">Ishlaydi</div>
+        <div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg></div>
+        <h3>Refleksiya kundaligi</h3>
+        <p>O'z holatini tahlil qilish va motivatsion qo'llab-quvvatlash.</p>
+      </div>
+      <div class="tile" data-view="topshiriq">
+        <div class="badge ready">Ishlaydi</div>
+        <div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <h3>Mustaqil topshiriqlar</h3>
+        <p>Bosqichma-bosqich topshiriqlar va o'z-o'zini nazorat.</p>
+      </div>
+    </div>
+
+    <div class="attrib">
+      <div class="inst">O'zbekiston Respublikasi Maktabgacha va maktab ta'limi vazirligi<br>Termiz davlat pedagogika instituti</div>
+      <div class="au">Esanova Gulchehra Boybo'ri qizi</div>
+      <div class="role">Muallif · pedagogika fanlari bo'yicha falsafa doktori (PhD) izlanuvchisi</div>
+      <div class="diss">«Talaba-qizlarda sog'lom turmush tarzi qadriyatlarini shakllantirishda jismoniy tarbiya vositalaridan foydalanishning pedagogik shart-sharoitlari» mavzusidagi dissertatsiya tadqiqoti asosida ishlab chiqilgan.</div>
+      <div class="spec">13.00.01 — Pedagogika nazariyasi. Pedagogik ta'limotlar tarixi</div>
+    </div>
+  </section>
+
+  <!-- DIAGNOSTIKA -->
+  <section class="view" id="view-diag">
+    <div class="card" id="test-card">
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:8px">Sog'lom turmush tarzi qadriyatlari diagnostikasi</h2>
+      <p class="lead">Anketa pedagogik modelning to'rt baholash mezoni asosida tuzilgan: <b>kognitiv</b>, <b>motivatsion-qadriyatli</b>, <b>amaliy (faoliyatli)</b> va <b>refleksiv-nazorat</b>. Har bir savolga o'zingizga eng mos javobni tanlang.</p>
+      <div class="fields">
+        <label>F.I.Sh.<input id="fio" placeholder="Ism familiya"></label>
+        <label>Guruh<input id="grp" placeholder="masalan: 21-JT"></label>
+      </div>
+      <div id="quiz" class="crit"></div>
+      <div class="actions">
+        <button class="btn primary" id="calc">Natijani hisoblash</button>
+        <span class="note" id="warn" style="display:none">Iltimos, barcha savollarga javob bering.</span>
+      </div>
+    </div>
+
+    <div class="card" id="result">
+      <div class="rez-top">
+        <div class="gauge" id="gauge">
+          <div class="inner"><b id="pct">0%</b><span>umumiy</span></div>
+        </div>
+        <div class="rez-lvl">
+          <h3 id="rez-fio">Umumiy daraja</h3>
+          <div class="lvl-badge" id="lvl">—</div>
+          <p id="lvl-desc"></p>
+        </div>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="actions">
+        <button class="btn primary" onclick="window.print()">Chop etish / PDF</button>
+        <button class="btn ghost" id="again">Qaytadan boshlash</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLACEHOLDER VIEWS -->
+  <section class="view" id="view-kundalik">
+    <div class="card">
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:8px">Faollik kundaligi</h2>
+      <p class="lead">Kunlik jismoniy faollikni qayd eting — tizim haftalik daqiqa, qadam va faol kunlar dinamikasini avtomatik hisoblaydi. Yozuvlar shu qurilma brauzerida saqlanadi.</p>
+      <div class="kfields">
+        <label>Sana<input type="date" id="k-date"></label>
+        <label>Faoliyat turi<select id="k-type"></select></label>
+        <label>Davomiyligi (daqiqa)<input type="number" id="k-min" min="1" placeholder="30"></label>
+        <label>Qadamlar (ixtiyoriy)<input type="number" id="k-steps" min="0" placeholder="4000"></label>
+        <label>Jadallik<select id="k-int"><option>Yengil</option><option selected>O'rta</option><option>Yuqori</option></select></label>
+        <label style="flex:1;min-width:200px">Izoh<input id="k-note" placeholder="qisqacha izoh"></label>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="k-add">Yozuv qo'shish</button>
+        <span class="note" id="k-warn" style="display:none"></span>
+      </div>
+    </div>
+
+    <div class="kstats">
+      <div class="kstat"><div class="v" id="st-min">0</div><div class="l">Haftalik daqiqa</div></div>
+      <div class="kstat"><div class="v" id="st-steps">0</div><div class="l">Haftalik qadam</div></div>
+      <div class="kstat"><div class="v" id="st-days">0 / 7</div><div class="l">Faol kunlar</div></div>
+      <div class="kstat"><div class="v" id="st-goal">0%</div><div class="l">Haftalik maqsad (150 daq)</div></div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:700">So'nggi 7 kun — jismoniy faollik (daqiqa)</h3>
+      <div class="wchart" id="k-chart"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:6px">Yozuvlar</h3>
+      <div id="k-list"></div>
+    </div>
+  </section>
+  <section class="view" id="view-rejim">
+    <div class="card">
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:8px">Sog'lom rejim</h2>
+      <p class="lead">Ovqatlanish, uyqu-kun tartibi va shaxsiy gigiyena — sog'lom turmush tarzining amaliy asoslari bo'yicha metodik tavsiyalar. Quyida esa bugungi sog'lom odatlaringizni belgilab boring.</p>
+    </div>
+
+    <div class="acc open">
+      <div class="acc-h"><span class="ai" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 0 5 2 5 6 0 5-3 12-5 12s-5-7-5-12c0-4 2-6 5-6z"/><path d="M12 3c0-1 1-2 2-2"/></svg></span> Ratsional ovqatlanish <span class="chev">▾</span></div>
+      <div class="acc-b"><ul>
+        <li>Kun davomida muntazam, bir xil vaqtlarda ovqatlaning; nonushtani tashlab ketmang.</li>
+        <li>Ratsionda sabzavot, meva, don mahsulotlari va oqsil manbalarining muvozanatini saqlang.</li>
+        <li>Yetarli miqdorda toza suv iching; shakarli va gazlangan ichimliklarni cheklang.</li>
+        <li>Ortiqcha tuz, qand va yog'li taomlarni me'yorida iste'mol qiling.</li>
+        <li>Ovqatni shoshilmasdan, yaxshilab chaynab yeng.</li>
+      </ul></div>
+    </div>
+
+    <div class="acc">
+      <div class="acc-h"><span class="ai" style="background:#7c66d6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span> Uyqu va kun tartibi <span class="chev">▾</span></div>
+      <div class="acc-b"><ul>
+        <li>Har kuni bir xil vaqtda uxlash va uyg'onish odatini shakllantiring.</li>
+        <li>Kechqurun ekranli qurilmalardan foydalanishni kamaytiring.</li>
+        <li>Yotoq joyida tinch, qorong'i va salqin muhitni ta'minlang.</li>
+        <li>O'quv, dam olish va jismoniy faollik uchun vaqtni muvozanatlab taqsimlang.</li>
+        <li>Kunduzgi ortiqcha uzoq uyqudan saqlaning.</li>
+      </ul></div>
+    </div>
+
+    <div class="acc">
+      <div class="acc-h"><span class="ai" style="background:#2f8fd6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6 6 10a6 6 0 0 1-12 0c0-4 6-10 6-10z"/></svg></span> Shaxsiy gigiyena <span class="chev">▾</span></div>
+      <div class="acc-b"><ul>
+        <li>Shaxsiy gigiyena qoidalariga (qo'l yuvish, tish tozalash) muntazam amal qiling.</li>
+        <li>Jismoniy mashg'ulotdan so'ng dush qabul qiling va toza kiyim kiying.</li>
+        <li>Sport anjomlari va oyoq kiyimini toza saqlang.</li>
+        <li>Kun davomida xonani shamollatib turing va toza havoda bo'ling.</li>
+        <li>Mavsumga mos, qulay va harakatni cheklamaydigan kiyim tanlang.</li>
+      </ul></div>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <h3 style="font-size:16px;font-weight:700">Bugungi sog'lom odatlar</h3>
+      <p class="lead" style="margin-top:4px">Bajarilgan odatlarni belgilang — natija bugungi sana uchun saqlanadi.</p>
+      <div class="rejim-prog"><div class="track"><div class="fill" id="r-fill"></div></div><b id="r-count">0/8</b></div>
+      <div class="checklist" id="r-list"></div>
+    </div>
+  </section>
+  <section class="view" id="view-mashq">
+    <div class="card">
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:8px">Mashqlar kutubxonasi</h2>
+      <p class="lead">Mashqlar jismoniy tarbiya mashg'ulotining tuzilishiga muvofiq guruhlangan: tayyorlov, asosiy va yakuniy qism. Har bir yo'nalishda namunaviy mashqlar ro'yxati va tegishli video to'plamga havola berilgan. "YouTube'da ko'rish" tugmasi shu mavzudagi videolar ro'yxatini ochadi.</p>
+    </div>
+
+    <div class="exgrid">
+
+      <div class="excard">
+        <div class="exhead"><span class="ic c-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h3>Tayyorlov mashqlari</h3><span class="etag">Tayyorlov qismi · qizdirish</span></div></div>
+        <ul class="exlist">
+          <li>Bo'yin va yelka aylanma harakatlari</li>
+          <li>Qo'l va tirsak aylantirishlari</li>
+          <li>Gavdani yon va oldinga egish</li>
+          <li>Tizza baland ko'tarib joyida yurish</li>
+          <li>Yengil sakrashlar va oyoq mashqlari</li>
+        </ul>
+        <a class="btn ghost exbtn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=umumrivojlantiruvchi+qizdirish+mashqlari">▶ YouTube'da ko'rish</a>
+      </div>
+
+      <div class="excard">
+        <div class="exhead"><span class="ic c-coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-.6-.4-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-7.4 10.6-8 11z"/></svg></span><div><h3>Aerobika va kardio</h3><span class="etag">Asosiy qism</span></div></div>
+        <ul class="exlist">
+          <li>Joyida yugurish va yuqori tizza</li>
+          <li>Jumping jacks (sakrash) elementlari</li>
+          <li>Ritmik aerobika birikmalari</li>
+          <li>Raqs-fitnes harakatlari</li>
+          <li>Step-aerobika elementlari</li>
+        </ul>
+        <a class="btn ghost exbtn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=aerobika+mashqlari+ayollar+uchun">▶ YouTube'da ko'rish</a>
+      </div>
+
+      <div class="excard">
+        <div class="exhead"><span class="ic c-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8v8M18 8v8M4 10v4M20 10v4M6 12h12"/></svg></span><div><h3>Quvvat va mustahkamlik</h3><span class="etag">Asosiy qism</span></div></div>
+        <ul class="exlist">
+          <li>O'tirib-turish (prisyadaniya)</li>
+          <li>Taxta (planka) mashqi</li>
+          <li>Qorin mushaklari mashqlari</li>
+          <li>Yengillashtirilgan tayanchda turtki</li>
+          <li>Ko'prik (chanoq ko'tarish) mashqi</li>
+        </ul>
+        <a class="btn ghost exbtn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=gavda+vazni+bilan+kuch+mashqlari+uy+sharoitida">▶ YouTube'da ko'rish</a>
+      </div>
+
+      <div class="excard">
+        <div class="exhead"><span class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-8 12-8 16 0M12 4v8"/></svg></span><div><h3>Cho'zilish va egiluvchanlik</h3><span class="etag">Yakuniy qism</span></div></div>
+        <ul class="exlist">
+          <li>Oyoq orqa mushaklarini cho'zish</li>
+          <li>Yon va bel cho'zish harakatlari</li>
+          <li>Yelka va ko'krak cho'zish</li>
+          <li>Son va boldir cho'zish</li>
+          <li>Yengil yoga pozalari</li>
+        </ul>
+        <a class="btn ghost exbtn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=cho%27zilish+stretching+mashqlari">▶ YouTube'da ko'rish</a>
+      </div>
+
+      <div class="excard">
+        <div class="exhead"><span class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M6 8h12M7 14h10"/></svg></span><div><h3>To'g'ri qomat mashqlari</h3><span class="etag">Sog'lomlashtiruvchi</span></div></div>
+        <ul class="exlist">
+          <li>Devor oldida to'g'ri turish mashqi</li>
+          <li>Kurak mushaklarini mustahkamlash</li>
+          <li>Bo'yin va yelka bo'shashtirish</li>
+          <li>Orqa mushaklari uchun "qaldirg'och"</li>
+          <li>O'tirganda to'g'ri holatni saqlash</li>
+        </ul>
+        <a class="btn ghost exbtn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=to%27g%27ri+qomat+uchun+mashqlar">▶ YouTube'da ko'rish</a>
+      </div>
+
+      <div class="excard">
+        <div class="exhead"><span class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h5"/></svg></span><div><h3>Nafas va bo'shashish</h3><span class="etag">Yakuniy qism</span></div></div>
+        <ul class="exlist">
+          <li>Diafragmal (chuqur qorin) nafas olish</li>
+          <li>4-7-8 nafas texnikasi</li>
+          <li>Mushaklarni ketma-ket bo'shashtirish</li>
+          <li>Sekin cho'zilish bilan nafasni tiklash</li>
+          <li>Meditatsiya elementlari</li>
+        </ul>
+        <a class="btn ghost exbtn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=nafas+olish+mashqlari+bo%27shashish+relaksatsiya">▶ YouTube'da ko'rish</a>
+      </div>
+
+    </div>
+  </section>
+  <section class="view" id="view-refleks">
+    <div class="card rf-form">
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:8px">Refleksiya kundaligi</h2>
+      <p class="lead">Har kuni o'z holatingiz va sog'lom turmush tarzi bo'yicha faoliyatingizni tahlil qiling. Bu o'z-o'zini nazorat qilish va motivatsiyani mustahkamlash imkonini beradi.</p>
+      <label>Sana</label>
+      <input type="date" id="rf-date">
+      <label>Bugungi holatim (kayfiyat)</label>
+      <div class="moods" id="rf-moods"></div>
+      <label>Bugun sog'lom turmush tarzi bo'yicha nima yaxshi bo'ldi?</label>
+      <textarea id="rf-good" placeholder="yutuqlaringiz va ijobiy tomonlar..."></textarea>
+      <label>Nimani yaxshilashim kerak?</label>
+      <textarea id="rf-improve" placeholder="e'tibor qaratish kerak bo'lgan jihatlar..."></textarea>
+      <label>Ertangi maqsadim</label>
+      <textarea id="rf-goal" placeholder="ertangi kun uchun aniq maqsad..."></textarea>
+      <div class="actions">
+        <button class="btn primary" id="rf-save">Saqlash</button>
+        <span class="note" id="rf-warn" style="display:none"></span>
+      </div>
+    </div>
+
+    <div class="motiv" id="rf-motiv">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg>
+      <span id="rf-motiv-text"></span>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:2px">Oldingi refleksiyalar</h3>
+      <div id="rf-list"></div>
+    </div>
+  </section>
+  <section class="view" id="view-topshiriq">
+    <div class="card">
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:8px">Mustaqil topshiriqlar</h2>
+      <p class="lead">Topshiriqlar pedagogik modelning uch bosqichiga muvofiq tuzilgan: tayyorgarlik-diagnostik, shakllantiruvchi-amaliy va yakuniy-refleksiv. Bajarilgan topshiriqni belgilang — umumiy va bosqichma-bosqich natija avtomatik hisoblanadi.</p>
+      <div class="rejim-prog"><div class="track"><div class="fill" id="mt-fill"></div></div><b id="mt-count">0/12</b></div>
+    </div>
+    <div id="mt-stages"></div>
+  </section>
+</main>
+
+<script>
+/* ---------- NAVIGATSIYA ---------- */
+const titles={home:"Bosh sahifa",diag:"STT-diagnostika",kundalik:"Faollik kundaligi",
+  rejim:"Sog'lom rejim",mashq:"Mashqlar kutubxonasi",refleks:"Refleksiya kundaligi",
+  topshiriq:"Mustaqil topshiriqlar"};
+function go(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.remove('show'));
+  document.getElementById('view-'+v).classList.add('show');
+  document.querySelectorAll('.menu button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  document.getElementById('page-title').textContent=titles[v];
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.view)));
+
+/* ---------- DIAGNOSTIKA MA'LUMOTLARI ---------- */
+const criteria=[
+  {key:'kog', name:'Kognitiv (bilim)', color:'#12897e', q:[
+    "Sog'lom turmush tarzi tushunchasi va uning tarkibiy qismlarini bilaman.",
+    "Jismoniy faollikning inson organizmiga ijobiy ta'sirini tushunaman.",
+    "To'g'ri ovqatlanish, uyqu va gigiyena qoidalaridan xabardorman.",
+    "Salomatlikni saqlashda o'z-o'zini nazorat qilish usullarini bilaman."]},
+  {key:'mot', name:'Motivatsion-qadriyatli', color:'#ff6b5e', q:[
+    "Sog'lom bo'lish men uchun muhim hayotiy qadriyat.",
+    "Jismoniy mashqlar bilan shug'ullanishga ichki qiziqishim bor.",
+    "O'z salomatligim uchun mas'uliyatni his qilaman.",
+    "Sog'lom turmush tarzini kelajakdagi hayotimning ajralmas qismi deb bilaman."]},
+  {key:'ama', name:'Amaliy (faoliyatli)', color:'#f0a935', q:[
+    "Muntazam ravishda jismoniy mashqlar yoki sport bilan shug'ullanaman.",
+    "Kunlik ratsionimda sog'lom ovqatlanishga amal qilaman.",
+    "Uyqu va kun tartibiga izchil rioya qilaman.",
+    "Shaxsiy gigiyena qoidalariga doimiy amal qilaman."]},
+  {key:'ref', name:'Refleksiv-nazorat', color:'#2f8fd6', q:[
+    "O'z jismoniy holatim va faolligimni kuzatib boraman.",
+    "Xatolarimni tahlil qilib, turmush tarzimni yaxshilashga harakat qilaman.",
+    "Salomatligimga oid odatlarimni xolisona baholay olaman.",
+    "Belgilagan sog'lomlik maqsadlarimga erishishni nazorat qilaman."]}
+];
+const scale=[["Umuman yo'q",1],["Qisman",2],["Ko'pincha",3],["Doimo / To'liq",4]];
+
+/* ---------- ANKETANI YIG'ISH ---------- */
+const answers={};
+let qcount=0;
+const quiz=document.getElementById('quiz');
+criteria.forEach(c=>{
+  const head=document.createElement('div');
+  head.className='crit-head';
+  head.innerHTML=`<span class="dot" style="background:${c.color}"></span><h4>${c.name}</h4>`;
+  quiz.appendChild(head);
+  c.q.forEach((text,i)=>{
+    const id=c.key+i; qcount++;
+    const row=document.createElement('div'); row.className='q';
+    const opts=scale.map(([lbl,val])=>`<div class="o" data-id="${id}" data-val="${val}">${lbl}</div>`).join('');
+    row.innerHTML=`<div class="qt"><b>${i+1}.</b>${text}</div><div class="opts">${opts}</div>`;
+    quiz.appendChild(row);
+  });
+});
+quiz.querySelectorAll('.o').forEach(o=>o.addEventListener('click',()=>{
+  const id=o.dataset.id;
+  quiz.querySelectorAll(`.o[data-id="${id}"]`).forEach(x=>x.classList.remove('sel'));
+  o.classList.add('sel');
+  answers[id]=+o.dataset.val;
+}));
+
+/* ---------- BAHOLASH ---------- */
+function levelOf(pct){
+  if(pct>=75) return {t:'YUQORI',c:'var(--hi)',
+    d:"Sog'lom turmush tarzi qadriyatlari mustahkam shakllangan. Salomatlikka ongli munosabat va jismoniy faollikka ichki ehtiyoj yaqqol namoyon."};
+  if(pct>=50) return {t:"O'RTA",c:'var(--mid)',
+    d:"Qadriyatlar qisman shakllangan. Motivatsiya va amaliy faoliyatni mustahkamlash, refleksiv nazoratni kuchaytirish tavsiya etiladi."};
+  return {t:'PAST',c:'var(--low)',
+    d:"Qadriyatlar yetarli shakllanmagan. Maqsadli pedagogik ta'sir — bilim, motivatsiya va amaliy ko'nikmalarni bosqichma-bosqich rivojlantirish zarur."};
+}
+document.getElementById('calc').addEventListener('click',()=>{
+  if(Object.keys(answers).length<qcount){
+    document.getElementById('warn').style.display='inline';return;
+  }
+  document.getElementById('warn').style.display='none';
+  let total=0,max=0;
+  const bars=document.getElementById('bars'); bars.innerHTML='';
+  criteria.forEach(c=>{
+    let s=0; c.q.forEach((_,i)=>s+=answers[c.key+i]);
+    const cmax=c.q.length*4; total+=s; max+=cmax;
+    const p=Math.round(s/cmax*100);
+    const lv=levelOf(p);
+    const row=document.createElement('div'); row.className='bar-row';
+    row.innerHTML=`<div class="bl"><span>${c.name}</span><b style="color:${lv.c}">${p}% · ${lv.t}</b></div>
+      <div class="track"><div class="fill" style="width:0%;background:${c.color}"></div></div>`;
+    bars.appendChild(row);
+    setTimeout(()=>row.querySelector('.fill').style.width=p+'%',60);
+  });
+  const pct=Math.round(total/max*100);
+  const lv=levelOf(pct);
+  document.getElementById('pct').textContent=pct+'%';
+  document.getElementById('gauge').style.background=
+    `conic-gradient(${lv.c} ${pct*3.6}deg,#eef4f1 0deg)`;
+  const fio=document.getElementById('fio').value.trim();
+  const grp=document.getElementById('grp').value.trim();
+  document.getElementById('rez-fio').textContent=
+    (fio? fio : "Talaba")+(grp? " · "+grp : "")+" — umumiy daraja";
+  const badge=document.getElementById('lvl');
+  badge.textContent=lv.t; badge.style.background=lv.c;
+  document.getElementById('lvl-desc').textContent=lv.d;
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+});
+document.getElementById('again').addEventListener('click',()=>{
+  quiz.querySelectorAll('.o.sel').forEach(o=>o.classList.remove('sel'));
+  for(const k in answers) delete answers[k];
+  document.getElementById('fio').value=''; document.getElementById('grp').value='';
+  document.getElementById('result').style.display='none';
+  document.getElementById('test-card').scrollIntoView({behavior:'smooth'});
+});
+
+/* ---------- FAOLLIK KUNDALIGI ---------- */
+const K_KEY='faolqiz_kundalik';
+function kLoad(){try{return JSON.parse(localStorage.getItem(K_KEY))||[]}catch(e){return window.__kmem||[]}}
+function kSave(a){try{localStorage.setItem(K_KEY,JSON.stringify(a))}catch(e){window.__kmem=a}}
+const kTypes=["Yugurish","Piyoda yurish","Umumrivojlantiruvchi mashqlar","Sport o'yini",
+  "Aerobika / fitnes","Cho'zilish (stretching)","Sport-sog'lomlashtirish tadbiri","Boshqa"];
+const kWd=['Ya','Du','Se','Ch','Pa','Ju','Sh'];
+function iso(d){const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10);}
+
+(function(){
+  const sel=document.getElementById('k-type');
+  kTypes.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;sel.appendChild(o);});
+  document.getElementById('k-date').value=iso(new Date());
+})();
+
+document.getElementById('k-add').addEventListener('click',()=>{
+  const date=document.getElementById('k-date').value;
+  const type=document.getElementById('k-type').value;
+  const min=+document.getElementById('k-min').value;
+  const steps=+document.getElementById('k-steps').value||0;
+  const intensity=document.getElementById('k-int').value;
+  const note=document.getElementById('k-note').value.trim();
+  const warn=document.getElementById('k-warn');
+  if(!date||!min||min<=0){warn.textContent="Sana va davomiylikni (daqiqa) to'g'ri kiriting.";warn.style.display='inline';return;}
+  warn.style.display='none';
+  const a=kLoad();
+  a.push({id:Date.now(),date,type,min,steps,intensity,note});
+  kSave(a);
+  document.getElementById('k-min').value='';
+  document.getElementById('k-steps').value='';
+  document.getElementById('k-note').value='';
+  kRender();
+});
+
+function kDelete(id){kSave(kLoad().filter(e=>e.id!==id));kRender();}
+
+function kRender(){
+  const a=kLoad();
+  const today=new Date();today.setHours(0,0,0,0);
+  const days=[];for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);days.push(iso(d));}
+  const inWeek=a.filter(e=>days.includes(e.date));
+  const wMin=inWeek.reduce((s,e)=>s+e.min,0);
+  const wSteps=inWeek.reduce((s,e)=>s+(e.steps||0),0);
+  const activeDays=new Set(inWeek.map(e=>e.date)).size;
+  document.getElementById('st-min').textContent=wMin;
+  document.getElementById('st-steps').textContent=wSteps.toLocaleString('ru-RU');
+  document.getElementById('st-days').textContent=activeDays+' / 7';
+  document.getElementById('st-goal').textContent=Math.round(wMin/150*100)+'%';
+
+  const perDay=days.map(d=>a.filter(e=>e.date===d).reduce((s,e)=>s+e.min,0));
+  const mx=Math.max(60,...perDay);
+  const chart=document.getElementById('k-chart');chart.innerHTML='';
+  days.forEach((d,i)=>{
+    const dt=new Date(d+'T00:00:00');
+    const h=Math.round(perDay[i]/mx*112);
+    const bar=document.createElement('div');bar.className='bar';
+    bar.innerHTML=`<div class="val">${perDay[i]||''}</div><div class="col" style="height:0"></div>`+
+      `<div class="d">${kWd[dt.getDay()]}<br>${d.slice(8)}.${d.slice(5,7)}</div>`;
+    chart.appendChild(bar);
+    setTimeout(()=>bar.querySelector('.col').style.height=h+'px',60);
+  });
+
+  const list=document.getElementById('k-list');
+  if(!a.length){list.innerHTML="<div class=\"kempty\">Hozircha yozuv yo'q. Yuqoridan birinchi faoliyatingizni qo'shing.</div>";return;}
+  const sorted=[...a].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);
+  const rows=sorted.map(e=>`<tr>
+    <td>${e.date.slice(8)}.${e.date.slice(5,7)}.${e.date.slice(0,4)}</td>
+    <td>${e.type}</td><td>${e.min} daq</td>
+    <td>${e.steps?e.steps.toLocaleString('ru-RU'):'—'}</td>
+    <td><span class="pill">${e.intensity}</span></td>
+    <td>${e.note?e.note:'—'}</td>
+    <td class="del" onclick="kDelete(${e.id})">o'chirish</td></tr>`).join('');
+  list.innerHTML=`<table class="ktable"><thead><tr>
+    <th>Sana</th><th>Faoliyat</th><th>Davomiylik</th><th>Qadam</th><th>Jadallik</th><th>Izoh</th><th></th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+}
+kRender();
+
+/* ---------- SOG'LOM REJIM ---------- */
+document.querySelectorAll('.acc-h').forEach(h=>h.addEventListener('click',()=>h.parentElement.classList.toggle('open')));
+
+const R_KEY='faolqiz_rejim';
+const rHabits=[
+  "Nonushta qildim",
+  "Kunlik suv me'yorini ichdim",
+  "Kamida 30 daqiqa jismoniy faol bo'ldim",
+  "Meva yoki sabzavot iste'mol qildim",
+  "Belgilangan vaqtda uxlab/uyg'ondim",
+  "Ekran vaqtini cheklashga harakat qildim",
+  "Shaxsiy gigiyenaga amal qildim",
+  "Kun yakunida holatimni tahlil qildim"
+];
+function rLoad(){try{return JSON.parse(localStorage.getItem(R_KEY))||{}}catch(e){return window.__rmem||{}}}
+function rSave(o){try{localStorage.setItem(R_KEY,JSON.stringify(o))}catch(e){window.__rmem=o}}
+function rToday(){return iso(new Date());}
+
+const rList=document.getElementById('r-list');
+rHabits.forEach((t,i)=>{
+  const row=document.createElement('div');row.className='chk';row.dataset.i=i;
+  row.innerHTML='<span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span>'+t;
+  row.addEventListener('click',()=>rToggle(i));
+  rList.appendChild(row);
+});
+function rToggle(i){
+  const o=rLoad();const d=rToday();const set=new Set(o[d]||[]);
+  set.has(i)?set.delete(i):set.add(i);
+  o[d]=[...set];rSave(o);rRender();
+}
+function rRender(){
+  const done=new Set((rLoad()[rToday()])||[]);
+  document.querySelectorAll('#r-list .chk').forEach(c=>c.classList.toggle('on',done.has(+c.dataset.i)));
+  const pct=Math.round(done.size/rHabits.length*100);
+  document.getElementById('r-fill').style.width=pct+'%';
+  document.getElementById('r-count').textContent=done.size+'/'+rHabits.length;
+}
+rRender();
+
+/* ---------- REFLEKSIYA KUNDALIGI ---------- */
+const RF_KEY='faolqiz_refleks';
+const rfMoods=[[1,"Juda past"],[2,"Past"],[3,"O'rtacha"],[4,"Yaxshi"],[5,"Juda yaxshi"]];
+const rfMotivs=[
+  "Har bir kichik qadam — sog'lom kelajagingiz sari qo'yilgan qadam.",
+  "Bugungi harakating — ertangi kuching.",
+  "Salomatlik — eng katta boylik; unga har kuni ozgina vaqt ajrat.",
+  "Muvaffaqiyat mukammallikda emas, izchillikda.",
+  "O'zingizni boshqalar bilan emas, kechagi o'zingiz bilan solishtiring.",
+  "Tanani harakatga o'rgat — u senga g'ayrat bilan javob beradi.",
+  "Kichik odatlar katta o'zgarishlarni tug'diradi.",
+  "Bugun o'zing uchun qilgan g'amxo'rlik — kelajagingga sarmoya."
+];
+function rfLoad(){try{return JSON.parse(localStorage.getItem(RF_KEY))||[]}catch(e){return window.__rfmem||[]}}
+function rfSave(a){try{localStorage.setItem(RF_KEY,JSON.stringify(a))}catch(e){window.__rfmem=a}}
+function rfMoodLabel(v){const m=rfMoods.find(x=>x[0]===v);return m?m[1]:'—';}
+
+let rfMood=0;
+const rfM=document.getElementById('rf-moods');
+rfMoods.forEach(([v,lbl])=>{
+  const el=document.createElement('div');el.className='mood';el.textContent=lbl;el.dataset.v=v;
+  el.addEventListener('click',()=>{rfM.querySelectorAll('.mood').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');rfMood=v;});
+  rfM.appendChild(el);
+});
+document.getElementById('rf-date').value=iso(new Date());
+
+document.getElementById('rf-save').addEventListener('click',()=>{
+  const date=document.getElementById('rf-date').value;
+  const good=document.getElementById('rf-good').value.trim();
+  const improve=document.getElementById('rf-improve').value.trim();
+  const goal=document.getElementById('rf-goal').value.trim();
+  const warn=document.getElementById('rf-warn');
+  if(!date||!rfMood){warn.textContent="Sana va bugungi holatni belgilang.";warn.style.display='inline';return;}
+  warn.style.display='none';
+  const a=rfLoad();
+  a.push({id:Date.now(),date,mood:rfMood,good,improve,goal});
+  rfSave(a);
+  const mv=document.getElementById('rf-motiv');
+  document.getElementById('rf-motiv-text').textContent=rfMotivs[Math.floor(Math.random()*rfMotivs.length)];
+  mv.style.display='flex';
+  document.getElementById('rf-good').value='';
+  document.getElementById('rf-improve').value='';
+  document.getElementById('rf-goal').value='';
+  rfM.querySelectorAll('.mood').forEach(x=>x.classList.remove('sel'));rfMood=0;
+  rfRender();
+});
+function rfDelete(id){rfSave(rfLoad().filter(e=>e.id!==id));rfRender();}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function rfRender(){
+  const a=rfLoad();const list=document.getElementById('rf-list');
+  if(!a.length){list.innerHTML="<div class=\"kempty\">Hozircha refleksiya yozuvi yo'q.</div>";return;}
+  const sorted=[...a].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);
+  list.innerHTML=sorted.map(e=>{
+    let body='';
+    if(e.good) body+=`<p><b>Yutuqlar:</b> ${esc(e.good)}</p>`;
+    if(e.improve) body+=`<p><b>Yaxshilash:</b> ${esc(e.improve)}</p>`;
+    if(e.goal) body+=`<p><b>Ertangi maqsad:</b> ${esc(e.goal)}</p>`;
+    return `<div class="rf-item"><div class="rf-top">
+      <span class="rf-date">${e.date.slice(8)}.${e.date.slice(5,7)}.${e.date.slice(0,4)}</span>
+      <span class="rf-mood">${rfMoodLabel(e.mood)}</span></div>${body}
+      <span class="del" onclick="rfDelete(${e.id})">o'chirish</span></div>`;
+  }).join('');
+}
+rfRender();
+
+/* ---------- MUSTAQIL TOPSHIRIQLAR ---------- */
+const MT_KEY='faolqiz_topshiriq';
+const mtStages=[
+  {name:"1-bosqich · Tayyorgarlik-diagnostik", tasks:[
+    ["STT-diagnostikani birlamchi topshirish","Test natijasini va boshlang'ich darajani belgilab oling."],
+    ["Kunlik rejimni yozib chiqish","Uyqu, ovqatlanish va faollik tartibingizni tahlil qiling."],
+    ["Faollikni bir hafta kuzatish","Faollik kundaligida haftalik ko'rsatkichni yig'ing."],
+    ["Shaxsiy sog'lomlik maqsadlarini belgilash","O'zingiz uchun aniq va erishsa bo'ladigan maqsadlar qo'ying."]]},
+  {name:"2-bosqich · Shakllantiruvchi-amaliy", tasks:[
+    ["Har kuni kamida 30 daqiqa mashq","Muntazam jismoniy faollikni odatga aylantiring."],
+    ["Faollik kundaligini muntazam to'ldirish","Har bir mashg'ulotni qayd etib boring."],
+    ["Sog'lom ovqatlanishga amal qilish","Sog'lom rejim tavsiyalarini kundalik hayotga tatbiq eting."],
+    ["Yangi mashqni o'zlashtirish","Mashqlar kutubxonasidan bitta yangi mashqni o'rganing."]]},
+  {name:"3-bosqich · Yakuniy-refleksiv", tasks:[
+    ["Refleksiya kundaligini bir hafta yuritish","Har kuni holat va faoliyatingizni tahlil qiling."],
+    ["Diagnostikani takroran topshirish","Boshlang'ich natija bilan dinamikani solishtiring."],
+    ["Natijalar bo'yicha xulosa yozish","Erishilgan o'zgarishlarni qisqacha bayon eting."],
+    ["Kelgusi sog'lom turmush rejasini tuzish","Keyingi bosqich uchun aniq reja belgilang."]]}
+];
+function mtLoad(){try{return JSON.parse(localStorage.getItem(MT_KEY))||[]}catch(e){return window.__mtmem||[]}}
+function mtSave(a){try{localStorage.setItem(MT_KEY,JSON.stringify(a))}catch(e){window.__mtmem=a}}
+
+const mtWrap=document.getElementById('mt-stages');
+let mtTotal=0;
+mtStages.forEach((st,si)=>{
+  st.tasks.forEach(()=>mtTotal++);
+  const card=document.createElement('div');card.className='card';
+  const cl=document.createElement('div');cl.className='checklist';
+  st.tasks.forEach((t,ti)=>{
+    const id=si+'-'+ti;
+    const row=document.createElement('div');row.className='chk';row.dataset.id=id;
+    row.innerHTML='<span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span>'+
+      `<span class="mt-t"><span>${t[0]}</span><small>${t[1]}</small></span>`;
+    row.addEventListener('click',()=>mtToggle(id));
+    cl.appendChild(row);
+  });
+  card.innerHTML=`<div class="mt-head"><h3>${st.name}</h3><span class="rf-mood" id="mt-s${si}">0/${st.tasks.length}</span></div>`;
+  card.appendChild(cl);
+  mtWrap.appendChild(card);
+});
+function mtToggle(id){
+  const set=new Set(mtLoad());
+  set.has(id)?set.delete(id):set.add(id);
+  mtSave([...set]);mtRender();
+}
+function mtRender(){
+  const done=new Set(mtLoad());
+  document.querySelectorAll('#mt-stages .chk').forEach(c=>c.classList.toggle('on',done.has(c.dataset.id)));
+  mtStages.forEach((st,si)=>{
+    let d=0;st.tasks.forEach((_,ti)=>{if(done.has(si+'-'+ti))d++;});
+    document.getElementById('mt-s'+si).textContent=d+'/'+st.tasks.length;
+  });
+  const total=[...done].filter(id=>{const[s,t]=id.split('-');return mtStages[+s]&&mtStages[+s].tasks[+t];}).length;
+  document.getElementById('mt-fill').style.width=Math.round(total/mtTotal*100)+'%';
+  document.getElementById('mt-count').textContent=total+'/'+mtTotal;
+}
+mtRender();
+</script>
+</body>
+</html>
